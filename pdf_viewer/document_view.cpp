@@ -375,11 +375,19 @@ void DocumentView::on_view_size_change(int new_width, int new_height) {
     if (new_width <= 0 || new_height <= 0) return;
 
     int old_width = view_width;
+    int old_height = view_height;
     view_width = new_width;
     view_height = new_height;
 
-    if (current_document && old_width > 0 && new_width != old_width &&
-        zoom_level > 0 && !is_presentation_mode()) {
+    if (!current_document || is_presentation_mode()) return;
+
+    if (is_auto_resize_mode) {
+        // The zoom still shows the whole page (nothing changed it since it was fitted): fit it to the new size.
+        if (new_width != old_width || new_height != old_height) {
+            fit_to_whole_page();
+        }
+    }
+    else if (old_width > 0 && new_width != old_width && zoom_level > 0) {
         // Preserve the page's share of the viewport, including manual zoom and
         // horizontal panning. Coordinates and zoom both use logical pixels;
         // the renderer accounts for the display's device pixel ratio separately.
@@ -816,10 +824,9 @@ void DocumentView::open_document(const std::wstring& doc_path,
         }
         else {
             if (current_document) {
-                // automatically adjust width
-                fit_to_page_width();
+                // show the whole first page; if the view has no size yet, on_view_size_change fits it later
                 is_auto_resize_mode = true;
-                set_offset_y(view_height / 2 / zoom_level);
+                fit_to_whole_page();
             }
         }
     }
@@ -842,7 +849,8 @@ void DocumentView::goto_offset_within_page(int page, float offset_y) {
 }
 
 void DocumentView::goto_page(int page) {
-    set_offset_y(get_page_offset(page) + view_height_in_document_space() / 2);
+    // the page's top edge just below the tab bar, which covers the top of the view
+    set_offset_y(get_page_offset(page) + (view_height / 2.0f - top_overlay_height) / zoom_level);
 }
 
 //void DocumentView::goto_toc_link(std::variant<PageTocLink, ChapterTocLink> toc_link) {
@@ -1011,6 +1019,55 @@ void DocumentView::fit_to_page_height_width_minimum(int statusbar_height) {
     set_offset_x(0);
     set_zoom_level(std::min(x_zoom_level, y_zoom_level), true);
 
+}
+
+void DocumentView::fit_to_whole_page() {
+    if (!current_document || view_width <= 0 || view_height <= 0 || zoom_level <= 0) return;
+
+    // The tab bar and the status bar float over the view: fit the page between them.
+    float visible_height = static_cast<float>(view_height - top_overlay_height - bottom_overlay_height);
+    if (visible_height <= 0) return;
+    // window pixels from the view's middle (the offset) down to the middle of the part the bars leave visible
+    float visible_center_shift = (top_overlay_height - bottom_overlay_height) / 2.0f;
+
+    // the page under the middle of the visible part
+    int page = current_document->get_offset_page_number(get_offset_y() + visible_center_shift / zoom_level);
+    if (page < 0) return;
+
+    if (!fast_coordinates()) {
+        // two page mode and the other layouts with their own page rects (as in fit_to_page_height_width_minimum)
+        fill_cached_virtual_rects();
+        if (page >= cached_virtual_rects.size()) return;
+        VirtualRect bounds = cached_virtual_rects[page];
+        if (two_page_mode) {
+            int other_page = page + ((page + static_cast<int>(RECTO_VERSO_ADJUSTMENT)) % 2 ? -1 : 1);
+            if (other_page >= 0 && other_page < current_document->num_pages()) {
+                bounds = bounds.union_rect(cached_virtual_rects[other_page]);
+            }
+        }
+        if (bounds.width() <= 0 || bounds.height() <= 0) return;
+        set_zoom_level(std::min(view_width / bounds.width(), visible_height / bounds.height()), false, false);
+        offset.x = -bounds.center().x;
+        offset.y = bounds.center().y - visible_center_shift / zoom_level;
+    }
+    else {
+        float page_width = current_document->get_page_width(page);
+        float page_height = current_document->get_page_height(page);
+        if (page_width <= 0 || page_height <= 0) return;
+        set_zoom_level(std::min(view_width / page_width, visible_height / page_height), false, false);
+        set_offsets(0, get_page_offset(page) + page_height / 2 - visible_center_shift / zoom_level);
+    }
+    // keep fitting the whole page when the window's size changes, until the user zooms
+    is_auto_resize_mode = true;
+}
+
+void DocumentView::set_overlay_heights(int top, int bottom) {
+    if (top == top_overlay_height && bottom == bottom_overlay_height) return;
+    top_overlay_height = top;
+    bottom_overlay_height = bottom;
+    if (current_document && is_auto_resize_mode && !is_presentation_mode()) {
+        fit_to_whole_page();
+    }
 }
 
 void DocumentView::persist() {

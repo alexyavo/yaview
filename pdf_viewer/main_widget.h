@@ -619,6 +619,8 @@ public:
     int get_current_tab_index();
     void goto_ith_next_tab(int i);
     void update_tab_bar();
+    // tells the document view how much of it the tab bar and the status bar cover
+    void update_view_overlay_heights();
     void update_tab_bar_style();
     void update_tab_scroll_buttons();
     static void update_all_tab_bars();
@@ -933,6 +935,7 @@ public:
     QStringListModel* get_new_command_list_model();
     void add_password(std::wstring path, std::string password);
     void handle_fit_to_page_width(bool smart);
+    void handle_fit_to_whole_page();
     int current_document_page_count();
     void goto_search_result(int nth_next_result, bool overview=false);
     void set_should_highlight_words(bool should_highlight_words);

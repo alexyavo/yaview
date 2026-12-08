@@ -509,9 +509,10 @@ void MainWidget::resizeEvent(QResizeEvent* resize_event) {
     }
 
     update_command_hints_position();
+    update_view_overlay_heights();
 
     if ((main_document_view->get_document() != nullptr) && (main_document_view->get_zoom_level() == 0)) {
-        main_document_view->fit_to_page_width();
+        main_document_view->fit_to_whole_page();
         update_current_history_index();
     }
 
@@ -5132,6 +5133,7 @@ void MainWidget::toggle_statusbar() {
     else {
         status_label->show();
     }
+    update_view_overlay_heights();
 }
 
 void MainWidget::toggle_titlebar() {
@@ -8213,6 +8215,16 @@ void MainWidget::update_tab_bar() {
         }
 #endif
     }
+    update_view_overlay_heights();
+}
+
+void MainWidget::update_view_overlay_heights() {
+    if (main_document_view == nullptr) return;
+    int top = (tab_strip != nullptr && !tab_strip->isHidden()) ? tab_strip->height() : 0;
+    // A status bar that only shows on hover or while searching doesn't count.
+    bool status_bar_shown = should_show_status_label_ && !SHOW_STATUSBAR_ONLY_WHEN_MOUSE_OVER && !TOUCH_MODE;
+    int bottom = status_bar_shown ? get_status_bar_height() : 0;
+    main_document_view->set_overlay_heights(top, bottom);
 }
 
 void MainWidget::update_tab_bar_style() {
@@ -10023,6 +10035,11 @@ void MainWidget::add_password(std::wstring path, std::string password) {
         doc()->reload(password);
         pdf_renderer->add_password(path, password);
     }
+}
+
+void MainWidget::handle_fit_to_whole_page() {
+    main_document_view->fit_to_whole_page();
+    last_smart_fit_page = {};
 }
 
 void MainWidget::handle_fit_to_page_width(bool smart) {

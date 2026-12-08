@@ -49,12 +49,17 @@ protected:
     int view_width = 0;
     int view_height = 0;
 
+    // Logical pixels at the top and bottom of the view covered by the window's tab bar and status bar,
+    // which float over the document (set by MainWidget for its main view).
+    int top_overlay_height = 0;
+    int bottom_overlay_height = 0;
+
     // In touch mode normally we don't allow the user to scroll the document horizontally past the 
     // screen edges, however after the user tries to move the document past a certain distance, we
     // "relent" and allow the user to scroll horizontally past the screen edges.
     bool is_relenting = false;
 
-    // in auto resize mode, we automatically set the zoom level to fit the page when resizing the document
+    // in auto resize mode the whole page is fitted again when the view's size changes (see fit_to_whole_page)
     bool is_auto_resize_mode = true;
     bool is_ruler_mode_ = false;
     std::optional<int> presentation_page_number;
@@ -128,6 +133,7 @@ public:
     int add_bookmark(std::wstring desc);
     int add_highlight(AbsoluteDocumentPos selection_begin, AbsoluteDocumentPos selection_end, char type);
     void on_view_size_change(int new_width, int new_height);
+    void set_overlay_heights(int top, int bottom);
     //void absolute_to_window_pos(float absolute_x, float absolute_y, float* window_x, float* window_y);
     NormalizedWindowPos absolute_to_window_pos(AbsoluteDocumentPos absolute_pos);
 
@@ -180,6 +186,7 @@ public:
     void fit_to_page_height(bool smart = false);
     void fit_to_page_height_and_width_smart();
     void fit_to_page_height_width_minimum(int statusbar_height);
+    void fit_to_whole_page();
     void persist();
     std::wstring get_current_chapter_name();
     std::optional<AbsoluteRect> get_control_rect();

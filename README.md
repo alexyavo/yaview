@@ -35,6 +35,8 @@ show too; marks are saved in the file as well. yaview only ever appends to a PDF
 - <kbd>Ctrl</kbd>+<kbd>u</kbd> page up by half a screen (also: <kbd>Shift</kbd>+<kbd>Space</kbd>, <kbd>PageUp</kbd>)
 - <kbd>F10</kbd> fit the document to screen ignoring white page margins.
 - <kbd>F9</kbd> fit the document to screen (including white margins).
+- `:fit_to_page` fit the whole page in the window. Documents open like this the first time; resizing the window
+  keeps the whole page in view until you zoom or scroll with the mouse.
 - <kbd>F8</kbd> toggle dark mode.
 - <kbd>gg</kbd> go to the first page.
 - `[NUM]`<kbd>gg</kbd> go to page `[NUM]`

@@ -3466,6 +3466,16 @@ public:
     }
 };
 
+class FitToWholePageCommand : public Command {
+public:
+    static inline const std::string cname = "fit_to_page";
+    static inline const std::string hname = "Fit the whole page in the window";
+    FitToWholePageCommand(MainWidget* w) : Command(cname, w) {};
+    void perform() {
+        widget->handle_fit_to_whole_page();
+    }
+};
+
 class FitToPageHeightCommand : public Command {
 public:
     static inline const std::string cname = "fit_to_page_height";
@@ -6918,6 +6928,7 @@ CommandManager::CommandManager(ConfigManager* config_manager) {
     register_command<ZoomInOverviewCommand>();
     register_command<ZoomOutOverviewCommand>();
     register_command<FitToPageWidthCommand>();
+    register_command<FitToWholePageCommand>();
     register_command<FitToPageHeightCommand>();
     register_command<FitToPageSmartCommand>();
     register_command<FitToPageHeightSmartCommand>();
