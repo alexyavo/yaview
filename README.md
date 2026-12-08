@@ -261,8 +261,8 @@ show too; marks are saved in the file as well. yaview only ever appends to a PDF
 | `real_page_separation` | `0` | Lay the pages out with a `page_space_y` gap between them. |
 | `uniform_page_widths` | `0` | Scale every page to the document's median page width. |
 | `recto_verso_adjustment` | `0` | Shift the page pairing in two-page mode by one page. |
-| `page_separator_width` | `0` | Thickness of a line drawn between pages; 0 draws none (range 0–10). |
-| `page_separator_color` | `0.9 0.9 0.9` | Color of the line drawn between pages. |
+| `page_separator_width` | `4` | Thickness of the line drawn between pages; 0 draws none (range 0–10). |
+| `page_separator_color` | `0.8 0.8 0.8` | Color of the line drawn between pages; dark and custom color modes use their background color instead. |
 
 #### Mouse and clicks
 

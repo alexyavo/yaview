@@ -1081,7 +1081,16 @@ void PdfViewOpenGLWidget::render_page(int page_number, bool in_overview, ColorPa
                 NormalizedWindowRect separator_window_rect = DocumentRect(separator_rect, page_number).to_window_normalized(document_view);
                 rect_to_quad(separator_window_rect, page_vertices);
 
-                glUniform3fv(shared_gl_objects.separator_background_color_uniform_location, 1, PAGE_SEPARATOR_COLOR);
+                // Dark and custom color modes draw the line in the color around the pages,
+                // so it reads as a gap there too; page_separator_color is meant for light pages.
+                const float* separator_color = PAGE_SEPARATOR_COLOR;
+                if (color_mode == ColorPalette::Dark) {
+                    separator_color = DARK_MODE_BACKGROUND_COLOR;
+                }
+                else if (color_mode == ColorPalette::Custom) {
+                    separator_color = CUSTOM_COLOR_MODE_EMPTY_BACKGROUND_COLOR;
+                }
+                glUniform3fv(shared_gl_objects.separator_background_color_uniform_location, 1, separator_color);
 
                 glBindBuffer(GL_ARRAY_BUFFER, shared_gl_objects.vertex_buffer_object);
                 glBufferData(GL_ARRAY_BUFFER, sizeof(page_vertices), page_vertices, GL_DYNAMIC_DRAW);
