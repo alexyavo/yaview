@@ -491,11 +491,6 @@ void MainWidget::resizeEvent(QResizeEvent* resize_event) {
     main_window_width = size().width();
     main_window_height = size().height();
 
-    if (main_document_view->get_is_auto_resize_mode()) {
-        main_document_view->fit_to_page_width();
-        main_document_view->set_offset_y(main_window_height / 2 / main_document_view->get_zoom_level());
-    }
-
     int status_bar_height = get_status_bar_height();
 
     if (text_command_line_edit_container != nullptr) {

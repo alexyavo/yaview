@@ -19,6 +19,7 @@ yaview is the user's fork of [sioyek](https://github.com/ahrm/sioyek), renamed f
 
 ## Customizations on `main`
 
+- Window resizing scales the current zoom in proportion to the document viewport's width (`DocumentView::on_view_size_change`), preserving the document center and manual magnification relative to the window when changing monitors. Height-only changes reveal more or less of the page. Qt logical pixels are used because the renderer separately applies the display's pixel ratio. Empty viewport sizes are ignored; presentation mode keeps its existing page-fit behavior. The old `MainWidget::resizeEvent` auto-fit block was removed because it reset the reading position to the beginning.
 - Table-of-contents navigation: `get_toc_node_from_indices_helper` checks the selected row at each level, not the remaining nesting depth. Comparing the depth with the number of siblings rejected nested entries under a single root (such as a document-title heading), so selecting them closed the list without navigating. Empty and invalid index paths return no node.
 - `copy_file_path` and `copy_file_name` (command palette only, no default keys) copy the current document's full path or file name including its extension to the clipboard, with a brief status bar confirmation. Both require an open document.
 - Cmd+C (`<D-c>`) copies selected text, alongside Ctrl+C (`<C-c>`). On macOS these are distinct modifiers, so both need bindings. The user's `yaview.config` also adds `keymap copy <D-c>` so the installed app gets this binding before its next rebuild.

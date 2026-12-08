@@ -370,8 +370,22 @@ int DocumentView::add_highlight(AbsoluteDocumentPos selection_begin, AbsoluteDoc
 }
 
 void DocumentView::on_view_size_change(int new_width, int new_height) {
+    // Keep the last usable size through transient empty viewports (e.g. while
+    // changing displays), so restoring the view can still scale from it.
+    if (new_width <= 0 || new_height <= 0) return;
+
+    int old_width = view_width;
     view_width = new_width;
     view_height = new_height;
+
+    if (current_document && old_width > 0 && new_width != old_width &&
+        zoom_level > 0 && !is_presentation_mode()) {
+        // Preserve the page's share of the viewport, including manual zoom and
+        // horizontal panning. Coordinates and zoom both use logical pixels;
+        // the renderer accounts for the display's device pixel ratio separately.
+        // Leave the document center untouched, even if the aspect ratio changes.
+        set_zoom_level(zoom_level * static_cast<float>(new_width) / old_width, false, false);
+    }
 }
 
 //void DocumentView::absolute_to_window_pos_pixels(float absolute_x, float absolute_y, float* window_x, float* window_y) {
