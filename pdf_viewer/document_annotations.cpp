@@ -207,8 +207,8 @@ bool Document::save_annotations() {
     if (!saved) {
         show_error_message(L"Could not save the annotations to " + file_name + L": " + utf8_decode(yaview_error_message(context)));
     }
-    // the save changed the file's modification time; it is not a change of the document to reload it for
-    last_update_time = QDateTime::currentDateTime();
+    // the save changed the file's modification time and size; that is not a change to reload the document for
+    record_file_state();
     return saved;
 }
 

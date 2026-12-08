@@ -527,7 +527,6 @@ Document::Document(fz_context* context, std::wstring file_name, DatabaseManager*
     context(context),
     file_name(file_name),
     doc(nullptr) {
-    last_update_time = QDateTime::currentDateTime();
     should_render_annotations = SHOULD_RENDER_PDF_ANNOTATIONS;
 }
 
@@ -988,10 +987,18 @@ QDateTime Document::get_last_edit_time() {
     return info.lastModified();
 }
 
-unsigned int Document::get_milies_since_last_document_update_time() {
-    QDateTime now = QDateTime::currentDateTime();
-    return last_update_time.msecsTo(now);
+void Document::record_file_state() {
+    QFileInfo info(QString::fromStdWString(get_path()));
+    loaded_file_modified_time = info.lastModified();
+    loaded_file_size = info.exists() ? info.size() : -1;
+}
 
+bool Document::has_file_changed_on_disk() {
+    QFileInfo info(QString::fromStdWString(get_path()));
+    // a deleted file (or one in the middle of being replaced) keeps showing what was read last
+    if (!info.exists()) return false;
+    // Any difference counts, not just a newer time: a file moved or copied in keeps its older time.
+    return (info.lastModified() != loaded_file_modified_time) || (info.size() != loaded_file_size);
 }
 
 unsigned int Document::get_milies_since_last_edit_time() {
@@ -1040,8 +1047,9 @@ void Document::reload(std::string password) {
 }
 
 bool Document::open(bool* invalid_flag, bool force_load_dimensions, std::string password, bool temp) {
-    last_update_time = QDateTime::currentDateTime();
     if (doc == nullptr) {
+        // before reading the file, so a change made while it is read still counts as a change
+        record_file_state();
         fz_try(context) {
             doc = open_document_with_file_name(context, file_name, db_manager);
             document_needs_password = fz_needs_password(context, doc);

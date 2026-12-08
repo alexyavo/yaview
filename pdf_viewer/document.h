@@ -143,7 +143,10 @@ private:
     bool are_highlights_loaded = false;
     bool should_render_annotations = true;
 
-    QDateTime last_update_time;
+    // The file's modification time and size when yaview last read or wrote it. Different values on disk mean
+    // another program changed the file (see has_file_changed_on_disk).
+    QDateTime loaded_file_modified_time;
+    qint64 loaded_file_size = -1;
     // the offset of the file's own last xref section, for the incremental saves (see save_annotations)
     int64_t original_startxref = -1;
 
@@ -288,8 +291,9 @@ public:
     bool open(bool* invalid_flag, bool force_load_dimensions = false, std::string password = "", bool temp = false);
     void reload(std::string password = "");
     QDateTime get_last_edit_time();
-    unsigned int get_milies_since_last_document_update_time();
     unsigned int get_milies_since_last_edit_time();
+    void record_file_state();
+    bool has_file_changed_on_disk();
     float get_page_height(int page_index);
     fz_pixmap* get_small_pixmap(int page);
     float get_page_width(int page_index);

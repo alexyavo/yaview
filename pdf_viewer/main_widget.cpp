@@ -1425,10 +1425,11 @@ MainWidget::MainWidget(fz_context* mupdf_context,
             Document* doc = nullptr;
             if ((doc = main_document_view->get_document()) != nullptr) {
 
-                // Wait until a safe amount of time has passed since the last time the file was updated on the filesystem
-                // this is because LaTeX software frequently puts PDF files in an invalid state while it is being made in
-                // multiple passes.
-                if ((doc->get_milies_since_last_document_update_time() > (doc->get_milies_since_last_edit_time())) &&
+                // Reload when the file on disk differs from what was read, also when it changed while this
+                // document's tab was in the background. Wait until a safe amount of time has passed since the
+                // file was last written: LaTeX software frequently puts PDF files in an invalid state while it
+                // is being made in multiple passes.
+                if (doc->has_file_changed_on_disk() &&
                     (doc->get_milies_since_last_edit_time() > RELOAD_INTERVAL_MILISECONDS)) {
 
                     if (is_doc_valid(this->mupdf_context, utf8_encode(doc->get_path()))) {
